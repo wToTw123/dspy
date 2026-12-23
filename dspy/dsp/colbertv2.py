@@ -167,8 +167,10 @@ class ColBERTv2RetrieverLocal:
     def forward(self, query: str, k: int = 7, **kwargs):
         import torch
 
-        if kwargs.get("filtered_pids"):
-            filtered_pids = kwargs.get("filtered_pids")
+        filtered_pids = kwargs.get("filtered_pids")
+        if isinstance(filtered_pids, list) and not filtered_pids:
+            return []
+        if filtered_pids:
             assert isinstance(filtered_pids, list) and all(isinstance(pid, int) for pid in filtered_pids), "The filtered pids should be a list of integers"
             device = "cuda" if torch.cuda.is_available() else "cpu"
             searcher_results = self.searcher.search(
